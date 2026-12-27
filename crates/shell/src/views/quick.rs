@@ -10,8 +10,9 @@ use std::rc::Rc;
 const W: f32 = 384.0;
 const PAD: f32 = 16.0;
 const TRAY_COLS: usize = 8;
+const POP_TRAY_COLS: usize = 4;
 
-fn tray(st: &State) -> Vec<usize> {
+pub fn tray_icons(st: &State) -> Vec<usize> {
     st.tray.iter().enumerate().filter(|(_, i)| i.available()).map(|(i, _)| i).collect()
 }
 
@@ -34,6 +35,41 @@ pub(super) fn tray_icon(ui: &mut Ui, i: usize, q: Rect) {
     s.alt = Act::TrayMenu(i);
     s.tip = Some(tip);
     ui.picture(&IconRef::File(format!("tray:{i}")), q.center(16.0, 16.0));
+}
+fn tray(st: &State) -> Vec<usize> {
+    tray_icons(st)
+}
+
+pub fn tray_size(st: &State) -> (f32, f32) {
+    let n = tray_icons(st).len();
+    let rows = n.div_ceil(POP_TRAY_COLS).max(1) as f32;
+    (14.0 * 2.0 + POP_TRAY_COLS as f32 * 42.0, 14.0 * 2.0 + 24.0 + if n == 0 { 36.0 } else { rows * 42.0 })
+}
+
+pub fn draw_tray(ui: &mut Ui) {
+    let (st, c) = (ui.st, ui.c);
+    let mut a = ui.p.area().inset(14.0, 14.0);
+    let icons = tray_icons(st);
+    let mut head = a.cut_top(24.0);
+    if !icons.is_empty() {
+        ui.center(&icons.len().to_string(), head.cut_right(24.0), 11.5, 600, c.dim);
+    }
+    ui.text(tr("In the background"), head.inset(4.0, 0.0), 12.0, 600, c.dim);
+    if icons.is_empty() {
+        ui.center(tr("No background apps"), a, 12.0, 400, c.dim);
+        return;
+    }
+    for row in icons.chunks(POP_TRAY_COLS) {
+        for (i, r) in row.iter().zip(a.cut_top(42.0).columns(POP_TRAY_COLS, 0.0)) {
+            let t = &st.tray[*i];
+            let q = r.center(38.0, 38.0);
+            let tip = if t.tip.is_empty() { tr("App in the background").to_string() } else { t.tip.replace(['\r', '\n'], " ") };
+            let s = ui.spot(q, &tip, 11.0, Act::Tray(*i));
+            s.alt = Act::TrayMenu(*i);
+            s.tip = Some(tip);
+            ui.picture(&IconRef::File(format!("tray:{i}")), q.center(20.0, 20.0));
+        }
+    }
 }
 fn brightness(st: &State, ctx: Ctx) -> Option<&smooth_platform::power::Screen> {
     st.screens.iter().find(|s| s.monitor == ctx.monitor)

@@ -150,6 +150,7 @@ Night light = Światło nocne
 Cast = Rzutuj
 Accessibility = Dostępność
 In the background = W tle
+No background apps = Brak aplikacji w tle
 App in the background = Aplikacja w tle
 {} is listening = {} używa mikrofonu
 Network settings = Ustawienia sieci
@@ -289,6 +290,8 @@ Animation effects are switched off in Windows, so everything appears at once her
 Place on the screen = Miejsce na ekranie
 Bottom = Dół
 Top = Góra
+Left = Lewo
+Right = Prawo
 On every screen = Na każdym ekranie
 Open apps = Otwarte aplikacje
 On the bar of each screen = Na pasku każdego ekranu
